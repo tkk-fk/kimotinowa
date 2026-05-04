@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>きもちのわ｜いまのきもちは どんないろ？</title>
+<meta name="description" content="きもちは ひとつだけじゃなく、いろんな感情が まざりあっています。スライダーをうごかすと、いまの気持ちが どんな色で どんな割合か 円グラフで見える化。特別支援教育・SEL・自己理解の学習に。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fef9f3;
+    --surface: #ffffff;
+    --soft: #f8fafc;
+    --ink: #1e293b;
+    --ink-soft: #64748b;
+    --border: #e2e8f0;
+    --header-bg: #e0e7ff;
+    --header-ink: #312e81;
+    --header-sub: #4338ca;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --shadow: 0 10px 30px rgba(30, 27, 75, 0.08);
+    --radius-lg: clamp(1rem, 3vw, 1.75rem);
+    --radius-md: 0.85rem;
+    --radius-sm: 0.5rem;
+  }
+
+  * { box-sizing: border-box; }
+  html { font-size: clamp(15px, 2.4vw, 17px); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Zen Maru Gothic', system-ui, -apple-system, "Hiragino Maru Gothic ProN", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    min-height: 100vh;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* ===== ヘッダー ===== */
+  header {
+    background: var(--header-bg);
+    padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem);
+    text-align: center;
+    color: var(--header-ink);
+  }
+  header h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.6rem, 5.5vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    margin: 0;
+    color: var(--header-sub);
+    font-weight: 700;
+    font-size: clamp(0.9rem, 2.6vw, 1.05rem);
+  }
+
+  /* ===== メイン2カラム ===== */
+  .main {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+    align-items: start;
+  }
+  @media (min-width: 820px) {
+    .main { grid-template-columns: 5fr 7fr; }
+    .chart-side { position: sticky; top: 1rem; }
+  }
+
+  /* ===== 円グラフ ===== */
+  .chart-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .chart {
+    width: clamp(220px, 64vw, 320px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 4px 14px rgba(15, 23, 42, 0.1);
+    background: var(--border);
+    transition: background 0.45s ease;
+  }
+  .chart-inner {
+    width: 72%;
+    aspect-ratio: 1;
+    background: var(--surface);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+    text-align: center;
+  }
+  .chart-emoji {
+    font-size: clamp(3rem, 13vw, 5.25rem);
+    line-height: 1;
+    transition: transform 0.3s ease;
+  }
+  .chart-emoji.bump { transform: scale(1.08); }
+  .chart-label {
+    font-size: clamp(0.85rem, 2.7vw, 1rem);
+    font-weight: 900;
+    color: var(--ink-soft);
+    margin-top: 0.5rem;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .chart-message {
+    margin-top: 1.1rem;
+    font-size: clamp(0.85rem, 2.6vw, 0.95rem);
+    color: var(--ink-soft);
+    font-weight: 700;
+    min-height: 1.6em;
+    text-align: center;
+    padding: 0 0.5rem;
+  }
+
+  /* ===== スライダー ===== */
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.65rem, 2vw, 1rem);
+  }
+  .slider-row {
+    background: var(--soft);
+    padding: clamp(0.75rem, 2.4vw, 1.1rem) clamp(0.85rem, 2.4vw, 1.2rem);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .slider-label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: clamp(1rem, 3vw, 1.15rem);
+    font-weight: 700;
+    min-width: 0;
+  }
+  .slider-emoji {
+    font-size: clamp(1.5rem, 4.5vw, 1.8rem);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .slider-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .slider-value {
+    font-size: clamp(1.5rem, 4.2vw, 1.85rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    min-width: 1.8em;
+    text-align: right;
+    transition: color 0.2s;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.5rem;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    margin-top: 0.4rem;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    touch-action: manipulation;
+  }
+  input[type="range"]:focus-visible {
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 0 0 3px rgba(99,102,241,0.4);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid currentColor;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: white;
+    border: 4px solid currentColor;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+  }
+
+  /* ===== ボタン共通 ===== */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    padding: clamp(0.85rem, 2.5vw, 1.25rem);
+    background: var(--soft);
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    font-family: inherit;
+    font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+    font-weight: 700;
+    padding: 0.7rem 1.15rem;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: transform 0.12s ease, background 0.15s, border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:hover { background: var(--soft); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible {
+    outline: 3px solid rgba(99,102,241,0.5);
+    outline-offset: 2px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  /* ===== 設定エリア ===== */
+  .settings {
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: var(--soft);
+    border-top: 1px solid var(--border);
+  }
+  .settings-note {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .settings-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  @media (min-width: 720px) {
+    .settings-list { grid-template-columns: 1fr 1fr; }
+  }
+  .setting-item {
+    background: var(--surface);
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .setting-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .emoji-btn {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.6rem;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .emoji-btn:hover { border-color: var(--accent); background: var(--soft); }
+  .label-input {
+    flex: 1;
+    min-width: 0;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    color: var(--ink);
+  }
+  .label-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .emoji-picker {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 0.2rem;
+  }
+  .emoji-pick {
+    font-size: 1.3rem;
+    background: transparent;
+    border: none;
+    border-radius: 0.3rem;
+    padding: 0.3rem 0;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.12s;
+  }
+  .emoji-pick:hover { background: white; transform: scale(1.15); }
+  .color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .color-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  input[type="color"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    cursor: pointer;
+    background: white;
+  }
+  .color-label {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  .delete-btn {
+    background: white;
+    color: var(--danger);
+    border: 2px solid #fecaca;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    min-height: 36px;
+    transition: background 0.15s;
+  }
+  .delete-btn:hover { background: var(--danger-bg); }
+
+  .add-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .hidden { display: none !important; }
+
+  footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+  footer a { color: inherit; text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<main class="container" aria-label="きもちのわ">
+
+  <header>
+    <h1>きもちのわ 🌈</h1>
+    <p>いまのきもちは、どんないろ？</p>
+  </header>
+
+  <div class="main">
+
+    <section class="chart-side" aria-label="きもちの えんグラフ">
+      <div class="chart" id="chart" role="img" aria-label="きもちの まざりかたを あらわすえん">
+        <div class="chart-inner" aria-live="polite">
+          <div class="chart-emoji" id="chartEmoji">😐</div>
+          <div class="chart-label" id="chartLabel">スライダーを うごかしてね</div>
+        </div>
+      </div>
+      <div class="chart-message" id="chartMessage" aria-live="polite"></div>
+    </section>
+
+    <section class="sliders" id="sliders" aria-label="きもちのスライダー"></section>
+
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="resetBtn" type="button">↩️ ぜんぶ ゼロにもどす</button>
+    <button class="btn" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settings">
+      ⚙️ 感情をふやす
+    </button>
+  </div>
+
+  <div class="settings hidden" id="settings">
+    <p class="settings-note">きもちのことば・絵文字・グラフのいろを じゆうにかえられます。</p>
+    <div class="settings-list" id="settingsList"></div>
+    <div class="add-wrap">
+      <button class="btn btn-primary" id="addBtn" type="button">➕ あたらしい きもちをついかする</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <a href="https://tkk-fk.com/" target="_blank" rel="noopener">特別支援教材開発研究所</a>
+</footer>
+
+<script>
+  // ===== カラーパレット（追加分の色） =====
+  const PALETTE = [
+    '#f97316', '#ec4899', '#06b6d4', '#84cc16',
+    '#6366f1', '#14b8a6', '#f43f5e', '#d946ef'
+  ];
+
+  // ===== 絵文字ピッカーの候補（感情系を厳選） =====
+  const EMOJI_LIST = [
+    '😀','😊','🥰','😎','🤩','🤔','😐','😑','😶','🙄',
+    '😕','😟','😔','😪','😫','🥱','😴','😌','🤓','😛',
+    '😢','😭','😰','😨','😱','😳','😵','😡','😠','🤬',
+    '🤕','🤢','🤮','🤧','🤒','💭','❓','❗','💦','💢'
+  ];
+
+  // ===== 状態 =====
+  let nextId = 5;
+  let emotions = [
+    { id: 1, label: 'いかり',   value: 0, color: '#ef4444', emoji: '😡' },
+    { id: 2, label: 'かなしみ', value: 0, color: '#3b82f6', emoji: '😢' },
+    { id: 3, label: 'ふあん',   value: 0, color: '#eab308', emoji: '😨' },
+    { id: 4, label: 'つかれ',   value: 0, color: '#a855f7', emoji: '😵' }
+  ];
+  let openPickerId = null;
+  let isSettingMode = false;
+
+  // ===== DOM参照 =====
+  const $ = (s) => document.querySelector(s);
+  const slidersEl     = $('#sliders');
+  const settingsEl    = $('#settings');
+  const settingsList  = $('#settingsList');
+  const settingsToggle = $('#settingsToggle');
+  const chartEl       = $('#chart');
+  const chartEmojiEl  = $('#chartEmoji');
+  const chartLabelEl  = $('#chartLabel');
+  const chartMsgEl    = $('#chartMessage');
+
+  // ===== ユーティリティ =====
+  const escapeHtml = (s) => {
+    const d = document.createElement('div');
+    d.textContent = String(s);
+    return d.innerHTML;
+  };
+  const escapeAttr = (s) =>
+    String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+             .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  // ===== レンダリング ===============================
+
+  // スライダー一覧
+  function renderSliders() {
+    slidersEl.innerHTML = emotions.map(e => `
+      <div class="slider-row">
+        <div class="slider-head">
+          <label for="slider-${e.id}" class="slider-label">
+            <span class="slider-emoji" aria-hidden="true">${e.emoji}</span>
+            <span class="slider-name">${escapeHtml(e.label)}</span>
+          </label>
+          <span class="slider-value" style="color:${e.color}">${e.value}</span>
+        </div>
+        <input
+          id="slider-${e.id}"
+          type="range" min="0" max="10" step="1"
+          value="${e.value}"
+          data-id="${e.id}"
+          style="background: linear-gradient(to right, ${e.color}33, ${e.color}); color: ${e.color};"
+          aria-label="${escapeAttr(e.label)} のつよさ"
+        />
+      </div>
+    `).join('');
+
+    slidersEl.querySelectorAll('input[type=range]').forEach(input => {
+      input.addEventListener('input', (ev) => {
+        const id = +ev.target.dataset.id;
+        const val = +ev.target.value;
+        const emp = emotions.find(x => x.id === id);
+        if (!emp) return;
+        emp.value = val;
+        // 値表示だけ更新（再生成だとフォーカスが外れるため）
+        const vEl = ev.target.parentElement.querySelector('.slider-value');
+        if (vEl) vEl.textContent = val;
+        renderChart();
+      });
+    });
+  }
+
+  // 円グラフ + センター表示 + メッセージ
+  function renderChart() {
+    const total = emotions.reduce((s, e) => s + e.value, 0);
+
+    if (total === 0) {
+      chartEl.style.background = 'var(--border)';
+      chartEmojiEl.textContent = '😐';
+      chartLabelEl.textContent = 'スライダーを うごかしてね';
+      chartMsgEl.textContent = '';
+      return;
+    }
+
+    let cur = 0;
+    const grads = emotions
+      .filter(e => e.value > 0)
+      .map(e => {
+        const pct = (e.value / total) * 100;
+        const start = cur;
+        cur += pct;
+        return `${e.color} ${start.toFixed(2)}% ${cur.toFixed(2)}%`;
+      });
+    chartEl.style.background = `conic-gradient(${grads.join(', ')})`;
+
+    // 一番つよいきもち
+    const max = Math.max(...emotions.map(e => e.value));
+    const dom = emotions.find(e => e.value === max);
+
+    if (chartEmojiEl.textContent !== dom.emoji) {
+      chartEmojiEl.textContent = dom.emoji;
+      chartEmojiEl.classList.add('bump');
+      setTimeout(() => chartEmojiEl.classList.remove('bump'), 300);
+    }
+    chartLabelEl.textContent = `${dom.label} が つよい`;
+
+    const activeCount = emotions.filter(e => e.value > 0).length;
+    if (activeCount === 1) {
+      chartMsgEl.textContent = `「${dom.label}」だけ かんじているね`;
+    } else if (activeCount === 2) {
+      chartMsgEl.textContent = 'ふたつのきもちが まざっているね';
+    } else {
+      chartMsgEl.textContent = `${activeCount}つのきもちが まざりあっているよ`;
+    }
+  }
+
+  // 設定リスト
+  function renderSettings() {
+    settingsList.innerHTML = emotions.map(e => `
+      <div class="setting-item">
+        <div class="setting-row">
+          <button class="emoji-btn" data-emoji-toggle="${e.id}" type="button"
+                  aria-label="絵文字を えらぶ" aria-expanded="${openPickerId === e.id}">
+            ${e.emoji}
+          </button>
+          <input class="label-input" type="text" data-label="${e.id}"
+                 value="${escapeAttr(e.label)}" placeholder="きもちの ことば"
+                 aria-label="きもちのことば">
+        </div>
+        ${openPickerId === e.id ? `
+          <div class="emoji-picker" role="group" aria-label="絵文字をえらぶ">
+            ${EMOJI_LIST.map(em => `
+              <button class="emoji-pick" type="button"
+                      data-pick="${e.id}" data-emoji="${em}"
+                      aria-label="${em} に かえる">${em}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+        <div class="color-row">
+          <div class="color-wrap">
+            <input type="color" data-color="${e.id}" value="${e.color}" aria-label="グラフの いろ">
+            <span class="color-label">いろ</span>
+          </div>
+          <button class="delete-btn" type="button" data-delete="${e.id}">🗑️ さくじょ</button>
+        </div>
+      </div>
+    `).join('');
+
+    // ハンドラはイベント委譲で一括管理（initEvents で1回だけ登録）
+  }
+
+  // ===== イベント委譲（renderSettings で再描画されてもハンドラ生存） =====
+  function initSettingsEvents() {
+
+    // クリック系（ボタン）— 委譲
+    settingsList.addEventListener('click', (ev) => {
+      const target = ev.target.closest('[data-delete], [data-emoji-toggle], [data-pick]');
+      if (!target) return;
+
+      // 削除
+      if (target.dataset.delete !== undefined) {
+        if (emotions.length <= 1) {
+          // alert は埋め込み環境でブロックされる可能性があるので使わない
+          return;
+        }
+        const id = +target.dataset.delete;
+        emotions = emotions.filter(x => x.id !== id);
+        renderAll();
+        return;
+      }
+
+      // 絵文字ピッカー開閉
+      if (target.dataset.emojiToggle !== undefined) {
+        const id = +target.dataset.emojiToggle;
+        openPickerId = (openPickerId === id) ? null : id;
+        renderSettings();
+        return;
+      }
+
+      // 絵文字選択
+      if (target.dataset.pick !== undefined) {
+        const id = +target.dataset.pick;
+        const em = target.dataset.emoji;
+        const emp = emotions.find(x => x.id === id);
+        if (!emp) return;
+        emp.emoji = em;
+        openPickerId = null;
+        renderSettings();
+        renderSliders();
+        renderChart();
+        return;
+      }
+    });
+
+    // 入力系（ラベル・色）— input イベントを委譲
+    settingsList.addEventListener('input', (ev) => {
+      const t = ev.target;
+      if (t.matches('[data-label]')) {
+        const id = +t.dataset.label;
+        const emp = emotions.find(x => x.id === id);
+        if (!emp) return;
+        emp.label = t.value;
+        renderSliders();
+        renderChart();
+      } else if (t.matches('[data-color]')) {
+        const id = +t.dataset.color;
+        const emp = emotions.find(x => x.id === id);
+        if (!emp) return;
+        emp.color = t.value;
+        renderSliders();
+        renderChart();
+      }
+    });
+  }
+
+  function renderAll() {
+    renderSliders();
+    renderChart();
+    if (isSettingMode) renderSettings();
+  }
+
+  // ===== ボタン =====
+
+  // 設定の開閉
+  settingsToggle.addEventListener('click', () => {
+    isSettingMode = !isSettingMode;
+    settingsToggle.setAttribute('aria-expanded', String(isSettingMode));
+    if (isSettingMode) {
+      settingsEl.classList.remove('hidden');
+      settingsToggle.textContent = '⚙️ とじる';
+      renderSettings();
+    } else {
+      settingsEl.classList.add('hidden');
+      settingsToggle.textContent = '⚙️ 感情をふやす';
+      openPickerId = null;
+    }
+  });
+
+  // リセット
+  $('#resetBtn').addEventListener('click', () => {
+    emotions.forEach(e => e.value = 0);
+    renderSliders();
+    renderChart();
+  });
+
+  // 追加
+  $('#addBtn').addEventListener('click', () => {
+    const colorIdx = (nextId - 5) % PALETTE.length;
+    emotions.push({
+      id: nextId,
+      label: 'あたらしいきもち',
+      value: 0,
+      color: PALETTE[colorIdx],
+      emoji: '💭'
+    });
+    nextId++;
+    renderSliders();
+    renderChart();
+    renderSettings();
+  });
+
+  // ===== 初期化 =====
+  initSettingsEvents();
+  renderAll();
+</script>
+
+</body>
+</html>
